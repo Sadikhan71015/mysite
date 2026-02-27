@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Signal Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{
+  margin:0;
+  font-family: Arial;
+  background:black;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.container{
+  width:95%;
+  max-width:400px;
+  padding:20px;
+  border-radius:15px;
+  background:#1a0000;
+  box-shadow:0 0 25px red;
+  text-align:center;
+}
+
+h1{
+  color:red;
+  text-shadow:0 0 10px red;
+}
+
+input{
+  width:100%;
+  padding:15px;
+  margin-top:20px;
+  border:none;
+  border-radius:10px;
+  background:#330000;
+  color:white;
+}
+
+button{
+  width:100%;
+  padding:15px;
+  margin-top:15px;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.unlock{ background:#ff0033; }
+.getkey{ background:#990000; }
+
+.signal{
+  font-size:35px;
+  margin-top:10px;
+  font-weight:bold;
+}
+
+.big{ color:#00ff00; }
+.small{ color:#ff0000; }
+
+.timer{
+  margin-top:10px;
+}
+
+canvas{
+  margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="loginBox">
+  <h1>BRAND AI PANEL</h1>
+  <input type="password" id="password" placeholder="Enter Access Key">
+  <button class="unlock" onclick="checkPassword()">UNLOCK PANEL</button>
+  <button class="getkey">GET KEY</button>
+</div>
+
+<div class="container" id="panelBox" style="display:none;">
+  <h1>AI SIGNAL PANEL</h1>
+  <div class="timer">Next Signal In: <span id="countdown">30</span>s</div>
+  <div id="signal" class="signal">WAITING...</div>
+  <canvas id="chart"></canvas>
+</div>
+
+<script>
+
+const keys = { "RS77HV9": "2026-12-31" };
+
+function checkPassword(){
+  var userInput = document.getElementById("password").value;
+  var today = new Date().toISOString().split('T')[0];
+
+  if(keys[userInput] && today <= keys[userInput]){
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("panelBox").style.display="block";
+    startSignal();
+  } else {
+    alert("Wrong or Expired Key!");
+  }
+}
+
+let timeLeft = 30;
+
+function startSignal(){
+  generateSignal();
+  setInterval(() => {
+    timeLeft--;
+    document.getElementById("countdown").innerText = timeLeft;
+
+    if(timeLeft <= 0){
+      generateSignal();
+      timeLeft = 30;
+    }
+  }, 1000);
+}
+
+function generateSignal(){
+  let random = Math.random();
+  let signalDiv = document.getElementById("signal");
+
+  if(random > 0.5){
+    signalDiv.innerHTML = "BIG";
+    signalDiv.className = "signal big";
+  } else {
+    signalDiv.innerHTML = "SMALL";
+    signalDiv.className = "signal small";
+  }
+}
+
+const ctx = document.getElementById('chart');
+let dataPoints = Array.from({length:20}, () => Math.random()*100);
+
+const chart = new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: Array(20).fill(""),
+    datasets: [{
+      data: dataPoints,
+      borderColor: 'red',
+      borderWidth: 2,
+      tension: 0.4
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false }},
+    scales: {
+      x: { display: false },
+      y: { display: false }
+    }
+  }
+});
+
+setInterval(() => {
+  dataPoints.shift();
+  dataPoints.push(Math.random()*100);
+  chart.update();
+}, 1000);
+
+</script>
+
+</body>
+</html>
